@@ -16,6 +16,7 @@ Libraries used:
 import glob
 import math
 import os
+import sys
 import random
 import pandas as pd
 import geopandas as gpd
@@ -136,7 +137,7 @@ def kmeans(points, k, initial):
     centroids = [list(centroid) for centroid in initial]
     iterations = 0
 
-    # Run the algorithm until convergence (centroids do not change)
+    # Run the algorithm until convergence
     while True:
         iterations += 1
         clusters = assign_clusters(points, centroids)
@@ -166,14 +167,23 @@ def best_kmeans(points, k, restarts=RESTARTS):
     # Run K-Means multiple times and return the best result based on SSE
     best_sse = float("inf")
     best_result = None
-
     for _ in range(restarts):
         initial = random.sample(points, k)
         centroids, clusters, iterations = kmeans(points, k, initial)
         current_sse = sse(points, centroids, clusters)
 
+        # Update the best result if the current SSE is lower than the best SSE found so far
         if current_sse < best_sse:
             best_sse = current_sse
             best_result = (centroids, clusters, iterations)
 
     return best_result
+
+
+def main():
+    base = sys.argv[1] if len(sys.argv) > 1 else "dataset"
+    return
+
+
+if __name__ == "__main__":
+    main()
