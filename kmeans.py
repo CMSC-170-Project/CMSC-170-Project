@@ -5,14 +5,18 @@ Libraries used:
 * glob - for file pattern matching and retrieval
 * math - for mathematical operations
 * os - for interacting with the operating system
-
+* random - for generating random numbers
+* pandas - for data manipulation and analysis
+* geopandas - for geospatial data
+* matplotlib - for visualization and plotting
+* numpy - for numerical operations
+* shapely - for manipulation and analysis of planar geometric objects
 """
 
 import glob
 import math
 import os
 import random
-import sys
 import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
