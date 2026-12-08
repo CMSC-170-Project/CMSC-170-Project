@@ -13,10 +13,6 @@ Libraries used:
 * shapely - for manipulation and analysis of planar geometric objects
 """
 
-import utils.clients
-import utils.http_session
-import utils.transport
-import utils.session
 import glob
 import math
 import os
@@ -28,7 +24,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from shapely.geometry import box
 
-# configuration
+HAZARD_FILES = {  # One feature per return period
+    "5yr": "Laguna_Flood_5year.shp",
+    "25yr": "Laguna_Flood_25year.shp",
+    "100yr": "Laguna_Flood_100year.shp",
+}
+DEFAULT_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataset")
 RETURN_PERIODS = [5, 25, 100]
 METRIC_CRS = 32651
 GRID_SIZE = 500  # meters
@@ -48,6 +49,18 @@ COLORS = [
     "#bcbd22",
     "#17becf",
 ]
+
+
+def find_shapefile(base, filename):
+    # Search for a shapefile in the base directory and its subdirectories
+    for root, _, files in os.walk(base):
+        for f in files:
+            if f.lower() == filename.lower():
+                return os.path.join(root, f)
+    raise FileNotFoundError(
+        f"Could not find {filename} in {base} or its subfolders. "
+        "Check the file name (HAZARD_FILES at the top of the script)."
+    )
 
 
 def load_hazard(folder):
@@ -80,7 +93,7 @@ def build_features(base):
     # Filename format: Laguna_Flood_{rp}.shp
     features = []
     for rp in RETURN_PERIODS:
-        hazard_folder = os.path.join(base, f"Laguna_Flood_{rp}")
+        hazard_folder = os.path.join(base, f"Laguna-{rp}year")
         gdf = load_hazard(hazard_folder)
         features.append(gdf[["Var", "geometry"]])
 
@@ -184,8 +197,126 @@ def best_kmeans(points, k, restarts=RESTARTS):
     return best_result
 
 
+def fmt(c):
+    # Format a centroid for display
+    return "(" + ", ".join(str(v) for v in c) + ")"
+
+
+def write_output(path, base, k, result, feats, centers):
+    # Write the K-Means clustering results to a text file
+    names = list(feats.columns)
+    labels = result["labels"]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"K-Means Clustering Output from {base}\n")
+        f.write(f"k = {k}\n")
+        f.write(f"Features (standardized): {', '.join(names)}\n\n")
+
+        f.write("Initial Centroids (standardized)\n")
+        for c in result["initial"]:
+            f.write(fmt(c) + "\n")
+        f.write("\nFinal Centroids (standardized)\n")
+        for c in result["final"]:
+            f.write(fmt(c) + "\n")
+
+        f.write(f"\nIterations: {result['iterations']}\n")
+        f.write(f"SSE: {result['sse']}\n\n")
+
+        f.write("Cluster summary (mean hazard in original units, 0-3 scale)\n")
+        f.write(f"cluster  size  " + "  ".join(names) + "\n")
+        tmp = feats.copy()
+        tmp["cluster"] = labels
+        for j in range(k):
+            sub = tmp[tmp["cluster"] == j]
+            means = (
+                "  ".join(f"{sub[n].mean():.4f}" for n in names) if len(sub) else "-"
+            )
+            f.write(f"{j:<8} {len(sub):<5} {means}\n")
+
+        f.write("\nLabeled Dataset (cluster : cell_id - lon, lat  [features])\n")
+        for lab, (cid, row) in zip(labels, feats.iterrows()):
+            lon, lat = centers.loc[cid]
+            vals = [round(float(row[n]), 4) for n in names]
+            f.write(f"{lab} : {cid} - ({lon:.5f}, {lat:.5f})  {vals}\n")
+
+
+def plot_map(grid, feats, labels, k):
+    # Plot the K-Means clustering results on a map
+    g = grid.loc[feats.index].copy()
+    g["cluster"] = labels
+    fig, ax = plt.subplots(figsize=(8, 8))
+    for j in range(k):
+        sub = g[g["cluster"] == j]
+        if len(sub):
+            sub.plot(ax=ax, color=COLORS[j], label=f"Cluster {j}")
+    ax.set_title("Flood hazard clusters (grid cells)")
+    ax.set_xlabel("Easting (m)")
+    ax.set_ylabel("Northing (m)")
+    ax.legend()
+    return fig
+
+
+def plot_3d(feats, labels, k):
+    # Plot the K-Means clustering results in a 3D scatter plot
+    names = list(feats.columns)
+    fig = plt.figure(figsize=(8, 7))
+    ax = fig.add_subplot(111, projection="3d")
+    vals = feats.values
+    for j in range(k):
+        idx = [i for i, l in enumerate(labels) if l == j]
+        if idx:
+            ax.scatter(
+                vals[idx, 0],
+                vals[idx, 1],
+                vals[idx, 2],
+                c=COLORS[j],
+                s=6,
+                label=f"Cluster {j}",
+            )
+    ax.set_xlabel(f"{names[0]} (mean hazard)")
+    ax.set_ylabel(f"{names[1]} (mean hazard)")
+    ax.set_zlabel(f"{names[2]} (mean hazard)")
+    ax.set_title("Clustering of flood-affected cells")
+    ax.legend()
+    return fig
+
+
 def main():
+    # Main function to execute the K-Means clustering process
     base = sys.argv[1] if len(sys.argv) > 1 else "dataset"
+    if SEED is not None:
+        random.seed(SEED)
+
+    # Build features and standardize them
+    feats, grid = build_features(base)
+    points = standardize(feats.values.tolist())
+
+    # Determine the best k using the elbow method
+    print("\nk   SSE          iterations")
+    for k in ELBOW_RANGE:
+        if k <= len(points):
+            r = best_kmeans(points, k)
+            print(f"{k:<3} {r['sse']:<12.1f} {r['iterations']}")
+
+    while True:
+        k = int(input("\nEnter number of clusters (k, max 10): "))
+        if 1 <= k <= 10:
+            break
+        print("k must be between 1 and 10.")
+
+    result = best_kmeans(points, k)
+
+    cents = grid.loc[feats.index].geometry.centroid
+    cents = gpd.GeoSeries(cents, crs=METRIC_CRS).to_crs(4326)
+    centers = pd.DataFrame({"lon": cents.x, "lat": cents.y}, index=feats.index)
+
+    write_output("output.txt", base, k, result, feats, centers)
+    print(
+        f"\nWrote output.txt  (iterations: {result['iterations']}, SSE: {result['sse']:.1f})"
+    )
+
+    plot_map(grid, feats, result["labels"], k)
+    plot_3d(feats, result["labels"], k)
+    plt.show()
     return
 
 
