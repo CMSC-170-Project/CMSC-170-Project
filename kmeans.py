@@ -29,14 +29,19 @@ HAZARD_FILES = {  # One feature per return period
     "25yr": "Laguna_Flood_25year.shp",
     "100yr": "Laguna_Flood_100year.shp",
 }
-DEFAULT_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataset")
-RETURN_PERIODS = [5, 25, 100]
-METRIC_CRS = 32651
-GRID_SIZE = 500  # meters
-RESTARTS = 10
-ELBOW_RANGE = range(2, 9)
-SEED = 0
+DEFAULT_FOLDER = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "dataset"
+)  # Default folder for hazard data
+RETURN_PERIODS = [5, 25, 100]  # Return periods in years for flood hazard data
+METRIC_CRS = 32651  # EPSG code for UTM zone 51N (WGS 84 / UTM zone 51N) used for metric measurements
+GRID_SIZE = 500  # Meters
+RESTARTS = 10  # Number of random restarts for K-Means to avoid local minima
+ELBOW_RANGE = range(
+    2, 9
+)  # Range of k values to test for the elbow method (2 to 8 clusters)
+SEED = 0  # Random seed for reproducibility of results
 
+# Color palette for plotting clusters (up to 10 clusters)
 COLORS = [
     "#1f77b4",
     "#ff7f0e",
@@ -63,16 +68,19 @@ def find_shapefile(base, filename):
     )
 
 
-def load_hazard(folder):
-    # Read the shapefile for each folder, combine, then reproject to meters
-    files = sorted(glob.glob(os.path.join(folder, "*.shp")))
-    if not files:
-        raise FileNotFoundError(f"No shapefiles found in folder: {folder}")
+def load_hazard(path):
+    # Read one hazard shapefile and reproject it to meters
+    stem = os.path.splitext(path)[0]
+    for ext in (".dbf", ".shx"):
+        if not os.path.exists(stem + ext):
+            raise FileNotFoundError(
+                f"Missing {os.path.basename(stem + ext)} next to the .shp. "
+                "The .dbf, .shx (and .prj) files must be in the same folder."
+            )
 
-    # Read all shapefiles and concatenate them into a single GeoDataFrame
-    parts = [gpd.read_file(f) for f in files]
-    gdf = pd.concat(parts, ignore_index=True)
-    gdf = gpd.GeoDataFrame(gdf, geometry="geometry", crs=parts[0].crs)
+    gdf = gpd.read_file(path)
+    if gdf.crs is None:
+        gdf = gdf.set_crs(4326)  # Assume WGS 84 if no CRS is defined
 
     # Find the Hazard classification indicator (Var)
     hazard_col = next(
@@ -82,22 +90,51 @@ def load_hazard(folder):
     if hazard_col is None:
         raise ValueError("No hazard classification column found in the shapefiles.")
 
-    # Rename the hazard classification column to "Var" and filter out invalid geometries
-    gdf = gdf.rename(columns={hazard_col: "Var"})
-    gdf = gdf[gdf.geometry.is_valid]
+    # Keep only the hazard column and geometry, drop rows with missing values, and ensure geometries are valid
+    gdf = gdf.rename(columns={hazard_col: "Var"})[["Var", "geometry"]].dropna()
+    invalid = ~gdf.geometry.is_valid
+    if invalid.any():
+        print(f"  repairing {int(invalid.sum())} invalid geometries")
+        gdf.loc[invalid, "geometry"] = gdf.loc[invalid, "geometry"].make_valid()
     return gdf.to_crs(METRIC_CRS)
 
 
 def build_features(base):
-    # Build features for K-Means clustering from the hazard data
-    # Filename format: Laguna_Flood_{rp}.shp
-    features = []
-    for rp in RETURN_PERIODS:
-        hazard_folder = os.path.join(base, f"Laguna-{rp}year")
-        gdf = load_hazard(hazard_folder)
-        features.append(gdf[["Var", "geometry"]])
+    # Build one row per grid cell: area-weighted mean hazard for each return period
+    # (0 = no flood, 1 = low, 2 = medium, 3 = high)
+    hazards = {}
+    for rp, filename in HAZARD_FILES.items():
+        print(f"Loading {filename} ...")
+        hazards[rp] = load_hazard(find_shapefile(base, filename))
 
-    return pd.concat(features, ignore_index=True)
+    # Grid covering all three extents
+    minx = min(g.total_bounds[0] for g in hazards.values())
+    miny = min(g.total_bounds[1] for g in hazards.values())
+    maxx = max(g.total_bounds[2] for g in hazards.values())
+    maxy = max(g.total_bounds[3] for g in hazards.values())
+    cells = [
+        box(x, y, x + GRID_SIZE, y + GRID_SIZE)
+        for x in np.arange(minx, maxx, GRID_SIZE)
+        for y in np.arange(miny, maxy, GRID_SIZE)
+    ]
+    grid = gpd.GeoDataFrame(
+        {"cell_id": range(len(cells))}, geometry=cells, crs=METRIC_CRS
+    )
+    print(f"Grid: {len(grid)} cells of {GRID_SIZE} m")
+
+    # sum(area * Var) / cell area, computed separately for each return period
+    feats = pd.DataFrame(index=grid["cell_id"])
+    for rp, gdf in hazards.items():
+        print(f"Overlaying {rp} ...")
+        inter = gpd.overlay(grid, gdf, how="intersection", keep_geom_type=False)
+        inter["w"] = inter.area * inter["Var"]
+        feats[f"haz_{rp}"] = inter.groupby("cell_id")["w"].sum() / (GRID_SIZE**2)
+    feats = feats.fillna(0.0)
+
+    # Keep only the cells that flood in at least one return period
+    feats = feats[feats.sum(axis=1) > 0]
+    print(f"{len(feats)} cells flood in at least one return period")
+    return feats, grid
 
 
 def standardize(points):
@@ -125,27 +162,25 @@ def assign_clusters(points, centroids):
     clusters = []
     for point in points:
         distances = [euclidean_distance(point, centroid) for centroid in centroids]
-        cluster_index = distances.index(min(distances))
-        clusters.append(cluster_index)
+        clusters.append(distances.index(min(distances)))
     return clusters
 
 
-def update_centroids(points, clusters, k):
+def update_centroids(points, clusters, centroids):
     # Update the centroids based on the assigned clusters
     new_centroids = []
-    for i in range(k):
+    for i in range(len(centroids)):
         cluster_points = [
             point for point, cluster in zip(points, clusters) if cluster == i
         ]
         if cluster_points:
-            # If a cluster has points assigned, calculate the new centroid as the mean of the points
-            new_centroid = [
-                sum(dim) / len(cluster_points) for dim in zip(*cluster_points)
-            ]
-            new_centroids.append(new_centroid)
+            # New centroid = mean of the points assigned to the cluster
+            new_centroids.append(
+                [sum(dim) / len(cluster_points) for dim in zip(*cluster_points)]
+            )
         else:
-            # If a cluster has no points assigned, randomly select a new centroid from the points
-            new_centroids.append(random.choice(points))
+            # Empty cluster: keep the old centroid (deterministic, so convergence is reliable)
+            new_centroids.append(centroids[i])
     return new_centroids
 
 
@@ -173,28 +208,37 @@ def kmeans(points, k, initial):
 
 def sse(points, centroids, clusters):
     # Calculate the Sum of Squared Errors (SSE) for the clustering
-    sse = 0.0
+    total = 0.0
     for point, cluster in zip(points, clusters):
-        centroid = centroids[cluster]
-        sse += euclidean_distance(point, centroid) ** 2
-    return sse
+        total += euclidean_distance(point, centroids[cluster]) ** 2
+    return total
 
 
 def best_kmeans(points, k, restarts=RESTARTS):
     # Run K-Means multiple times and return the best result based on SSE
-    best_sse = float("inf")
-    best_result = None
+    # Inital centroids are from random points in the dataset to avoid identical centroids and empty clusters
+    unique = [list(p) for p in sorted({tuple(p) for p in points})]
+    if len(unique) < k:
+        raise ValueError(f"Only {len(unique)} distinct points; cannot use k={k}")
+
+    # Run K-Means multiple times and keep the best result based on SSE
+    best = None
     for _ in range(restarts):
-        initial = random.sample(points, k)
-        centroids, clusters, iterations = kmeans(points, k, initial)
+        initial = random.sample(unique, k)
+        centroids, clusters, iterations = kmeans(points, initial)
         current_sse = sse(points, centroids, clusters)
 
-        # Update the best result if the current SSE is lower than the best SSE found so far
-        if current_sse < best_sse:
-            best_sse = current_sse
-            best_result = (centroids, clusters, iterations)
+        # Keep the run with the lowest SSE
+        if best is None or current_sse < best["sse"]:
+            best = {
+                "initial": initial,
+                "final": centroids,
+                "labels": clusters,
+                "iterations": iterations,
+                "sse": current_sse,
+            }
 
-    return best_result
+    return best
 
 
 def fmt(c):
