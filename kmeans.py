@@ -13,6 +13,10 @@ Libraries used:
 * shapely - for manipulation and analysis of planar geometric objects
 """
 
+import utils.clients
+import utils.http_session
+import utils.transport
+import utils.session
 import glob
 import math
 import os
