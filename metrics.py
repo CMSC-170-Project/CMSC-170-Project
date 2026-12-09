@@ -1,18 +1,17 @@
-
-
-
-#Evaluation metrics 
 import numpy as np
 
+DEFAULT_LABELS = (1, 2, 3)
 
-def confusion_matrix(y_true, y_pred, n_classes=4):
-    cm = np.zeros((n_classes, n_classes), dtype=np.int64)
-    np.add.at(cm, (np.asarray(y_true, int), np.asarray(y_pred, int)), 1)
+
+def confusion_matrix(y_true, y_pred, labels=DEFAULT_LABELS):
+    label_to_idx = {int(lbl): i for i, lbl in enumerate(labels)}
+    cm = np.zeros((len(labels), len(labels)), dtype=np.int64)
+    for yt, yp in zip(y_true, y_pred):
+        cm[label_to_idx[int(yt)], label_to_idx[int(yp)]] += 1
     return cm
 
 
 def per_class_prf(cm):
-    #pper class precision
     tp = np.diag(cm).astype(float)
     fp, fn = cm.sum(0) - tp, cm.sum(1) - tp
     p = np.divide(tp, tp + fp, out=np.zeros_like(tp), where=(tp + fp) > 0)
@@ -25,12 +24,21 @@ def accuracy(y_true, y_pred):
     return float(np.mean(np.asarray(y_true) == np.asarray(y_pred)))
 
 
-def macro_f1(y_true, y_pred, n_classes=4):
-    return float(per_class_prf(confusion_matrix(y_true, y_pred, n_classes))[2].mean())
+def macro_f1(y_true, y_pred, labels=DEFAULT_LABELS):
+    return float(per_class_prf(confusion_matrix(y_true, y_pred, labels))[2].mean())
 
 
-def summarize(y_true, y_pred, n_classes=4):
-    cm = confusion_matrix(y_true, y_pred, n_classes)
+def summarize(y_true, y_pred, labels=DEFAULT_LABELS):
+    cm = confusion_matrix(y_true, y_pred, labels)
     p, r, f = per_class_prf(cm)
-    return {"accuracy": accuracy(y_true, y_pred), "macro_f1": float(f.mean()),
-            "precision": p.tolist(), "recall": r.tolist(), "f1": f.tolist(), "confusion": cm.tolist()}
+    return {
+        "labels": list(labels),
+        "accuracy": accuracy(y_true, y_pred),
+        "macro_precision": float(p.mean()),
+        "macro_recall": float(r.mean()),
+        "macro_f1": float(f.mean()),
+        "precision": p.tolist(),
+        "recall": r.tolist(),
+        "f1": f.tolist(),
+        "confusion": cm.tolist(),
+    }
