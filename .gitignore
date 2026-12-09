@@ -4,3 +4,5 @@ data/
 *.shp
 config.bat
 node_modules
+__pycache__/
+*.pyc
