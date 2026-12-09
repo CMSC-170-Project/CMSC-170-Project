@@ -1,11 +1,18 @@
 from data_prep import load_csv, train_test_split, handle_missing_values, min_max_scale
 from knn import tune_k, knn_predict
-from evaluate import compute_metrics, print_evaluation_report, plot_k_vs_accuracy
+from evaluate import (
+    compute_metrics,
+    print_evaluation_report,
+    print_location_breakdown,
+    plot_k_vs_accuracy,
+    plot_flood_map,
+)
 
 
 DATA_PATH = "data/noah_flood_subset.csv"
 SPLIT_FILE = "results/split_indices.json"
 PLOT_PATH = "results/k_vs_accuracy.png"
+MAP_PATH = "results/laguna_flood_map.png"
 
 FEATURE_COLS = [
     "lon",
@@ -56,6 +63,19 @@ def main():
     y_pred = knn_predict(X_train_scaled, y_train, X_test_scaled, k=best_k)
     metrics = compute_metrics(y_test, y_pred)
     print_evaluation_report(metrics)
+
+    # Use raw lon/lat columns (0 and 1) for Laguna town summaries and spatial flood map
+    print_location_breakdown(X_test[:, :2], y_test, y_pred)
+    plot_flood_map(
+        all_coords=X[:, :2],
+        all_labels=y,
+        test_coords=X_test[:, :2],
+        y_test=y_test,
+        y_pred=y_pred,
+        best_k=best_k,
+        save_path=MAP_PATH,
+    )
+    print(f"\n   Saved Laguna flood risk map to {MAP_PATH}")
 
 
 if __name__ == "__main__":
