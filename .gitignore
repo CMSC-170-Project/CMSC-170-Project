@@ -2,3 +2,5 @@
 data/
 *.geojson
 *.shp
+config.bat
+node_modules
