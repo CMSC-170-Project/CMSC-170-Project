@@ -1,5 +1,4 @@
-
-data/
+oldDATA/
 *.geojson
 *.shp
 __pycache__/
