@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laguna Flood Hazard Prediction — CMSC 170</title>
-  <meta name="description" content="From-scratch comparison of K-Nearest Neighbors, Naive Bayes, and K-Means Clustering on Project NOAH Laguna flood hazard maps.">
+  <meta name="description" content="Comparing K-Nearest Neighbors, Naive Bayes, and K-Means Clustering on Project NOAH Laguna flood hazard maps.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <div class="hero-wrapper">
     <section class="hero-card" aria-label="Project overview">
       <header class="topbar">
-        <a class="brand" href="#title">noah.laguna</a>
+        <a class="brand" href="#title">CMSC 170</a>
         <nav class="top-nav" aria-label="Primary navigation">
           <a href="#problem">Problem</a>
           <a href="#dataset">Dataset</a>
@@ -30,17 +30,17 @@
       <div class="hero-middle">
         <div class="hero-note">
           <a class="down-circle" href="#results" aria-label="Jump to results">&#8595;</a>
-          <p>Three models written from scratch in pure Python, NumPy, and Matplotlib.</p>
+          <p>Predicting 100-year flood risk across Laguna with KNN, Naive Bayes, and K-Means.</p>
         </div>
 
-        <h1>Laguna flood risk,<br>modeled from scratch.</h1>
+        <h1>Flood Hazard<br>Prediction in Laguna.</h1>
       </div>
 
       <footer class="hero-bottom">
         <div class="hero-tag-row">
-          <span class="outline-pill">CMSC 170 AI Project</span>
+          <span class="outline-pill">CMSC 170 Project</span>
           <span class="arrow-line" aria-hidden="true">&#8594;</span>
-          <p>Comparing KNN, Naive Bayes, and K-Means on Project NOAH 100-year hazard maps.</p>
+          <p>Comparing supervised and clustering models on Project NOAH hazard maps.</p>
         </div>
         <div class="hero-stat-inline">
           <strong>66.80%</strong>
@@ -68,8 +68,8 @@
     <!-- 1. Title and Group Members -->
     <section id="title" class="section-block">
       <div class="section-head">
-        <h2>Project Team<br>&amp; Scope</h2>
-        <p>Implemented from scratch with Python stdlib, NumPy, and Matplotlib—no scikit-learn, pandas, or geopandas.</p>
+        <h2>Project Team<br>&amp; Roles</h2>
+        <p>Built using Python's standard library, NumPy, and Matplotlib.</p>
       </div>
 
       <div class="bento-four">
@@ -77,21 +77,21 @@
           <span class="card-index">/01</span>
           <h3>Lara</h3>
           <p class="handle"><code>chescasxtn</code></p>
-          <p>Shapefile grid extractor, preprocessing pipeline, KNN classifier, evaluation maps, and GitHub Pages site.</p>
+          <p>Shapefile grid extractor, preprocessing pipeline, KNN classifier, evaluation maps, and project page.</p>
         </article>
 
         <article class="white-card">
           <span class="card-index">/02</span>
           <h3>Kristan Louie Escarilla</h3>
           <p class="handle">Unified CLI</p>
-          <p>Combined KNN, K-Means, and Naive Bayes into <code>main.py</code>, updated documentation, and co-analyzed KNN tuning.</p>
+          <p>Combined KNN, K-Means, and Naive Bayes into <code>main.py</code>, updated docs, and reviewed KNN tuning.</p>
         </article>
 
         <article class="glass-card">
           <span class="card-index">/03</span>
           <h3>Yhannis</h3>
           <p class="handle"><code>yhannis4</code></p>
-          <p>From-scratch CategoricalNB and GaussianNB, Macro-F1 tuning benchmark, shared metrics module, and merges.</p>
+          <p>CategoricalNB and GaussianNB models, Macro-F1 tuning benchmark, shared metrics module, and merges.</p>
         </article>
 
         <article class="glass-card">
@@ -129,7 +129,7 @@
     <section id="dataset" class="section-block">
       <div class="section-head">
         <h2>Dataset &amp;<br>Preprocessing</h2>
-        <p>Pure-Python ESRI shapefile extraction producing a clean 2,500-row subset from BetterGovPH Project NOAH layers.</p>
+        <p>Sampling 2,500 points from BetterGovPH Project NOAH Laguna shapefiles.</p>
       </div>
 
       <div class="bento-split">
@@ -186,8 +186,8 @@
     <!-- 4. Methods -->
     <section id="methods" class="section-block">
       <div class="section-head">
-        <h2>Three Models<br>From Scratch</h2>
-        <p>Distinct learning assumptions tested over the exact same feature columns.</p>
+        <h2>Models<br>Compared</h2>
+        <p>How KNN, Naive Bayes, and K-Means work on the sampled Laguna points.</p>
       </div>
 
       <div class="bento-three">
@@ -218,7 +218,7 @@
     <section id="setup" class="section-block">
       <div class="section-head">
         <h2>Experimental<br>Setup</h2>
-        <p>Shared split, leak-free cross-validation, and custom evaluation metrics written in pure Python and NumPy.</p>
+        <p>Same 80/20 split, 5-fold cross-validation, and evaluation metrics across models.</p>
       </div>
 
       <article class="glass-card wide-card">
@@ -493,7 +493,7 @@
     <section id="conclusion" class="section-block">
       <div class="section-head">
         <h2>Conclusion</h2>
-        <p>Summary of building and benchmarking all three algorithms from scratch.</p>
+        <p>Key takeaways across all three models.</p>
       </div>
 
       <article class="glass-card wide-card">
@@ -503,7 +503,7 @@
             <div class="mini-stat"><strong>0.6272</strong><span>CategoricalNB F1</span></div>
             <div class="mini-stat"><strong>3812.39</strong><span>K-Means SSE (k=3)</span></div>
           </div>
-          <p>Converting Laguna's MultiPolygons into a reproducible 2,500-point benchmark let every model run cleanly with pure stdlib, NumPy, and Matplotlib. Local distance voting in <code>KNN (k=9)</code> handled spatial flood corridors best (0.6714 Macro-F1), <code>CategoricalNB</code> trailed slightly via binned regions, and <code>K-Means (k=3)</code> separated chronic lakeshore hazard clusters without supervision.</p>
+          <p>Using the same 2,500-point grid subset let us compare all three methods fairly. Local distance voting in <code>KNN (k=9)</code> handled Laguna's flood boundaries best (0.6714 Macro-F1), <code>CategoricalNB</code> came second at 62.60% via binned regions, and <code>K-Means (k=3)</code> separated chronic lakeshore flood clusters without labels.</p>
         </div>
       </article>
     </section>
@@ -549,7 +549,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>CMSC 170 &middot; Flood Hazard Prediction in Laguna &middot; Pure HTML5 &amp; CSS</p>
+      <p>CMSC 170 AI Project &middot; Laguna Flood Hazard Prediction</p>
     </div>
   </footer>
 </body>
