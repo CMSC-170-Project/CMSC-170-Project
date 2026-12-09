@@ -370,3 +370,70 @@ def plot_flood_map(
     if show_plot:
         plt.show()
     plt.close()
+
+
+def plot_kmeans_flood_map(
+    all_coords,
+    all_labels,
+    cluster_labels,
+    k,
+    save_path="results/kmeans_flood_map.png",
+    show_plot=False,
+):
+    """Plot actual flood-risk levels beside K-Means cluster assignments."""
+    if len(all_coords) != len(all_labels) or len(all_coords) != len(cluster_labels):
+        raise ValueError("Coordinates, flood labels, and cluster labels must have equal lengths.")
+
+    out_dir = os.path.dirname(save_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+
+    fig, axes = plt.subplots(1, 2, figsize=(15, 7), sharex=True, sharey=True)
+    ax_actual, ax_clusters = axes
+
+    for level in sorted(HAZARD_STYLES):
+        label_text, color = HAZARD_STYLES[level]
+        mask = all_labels == level
+        if np.any(mask):
+            ax_actual.scatter(
+                all_coords[mask, 0],
+                all_coords[mask, 1],
+                s=14,
+                color=color,
+                alpha=0.8,
+                label=label_text,
+                zorder=level + 1,
+            )
+    ax_actual.set_title("Actual 100-Year Flood Hazard")
+
+    cluster_labels = np.asarray(cluster_labels)
+    cmap = plt.get_cmap("tab10")
+    for color_idx, cluster_id in enumerate(sorted(np.unique(cluster_labels))):
+        mask = cluster_labels == cluster_id
+        ax_clusters.scatter(
+            all_coords[mask, 0],
+            all_coords[mask, 1],
+            s=14,
+            color=cmap(color_idx % 10),
+            alpha=0.8,
+            label=f"Cluster {cluster_id}",
+            zorder=color_idx + 1,
+        )
+    ax_clusters.set_title(f"K-Means Clusters (k={k})")
+
+    geo_aspect = 1.0 / math.cos(math.radians(14.28))
+    for ax in axes:
+        _draw_laguna_town_labels(ax)
+        ax.set_aspect(geo_aspect)
+        ax.set_xlabel("Longitude (°E)")
+        ax.grid(True, linestyle="--", alpha=0.4)
+        ax.legend(loc="upper left", fontsize=8, framealpha=0.92)
+
+    ax_actual.set_ylabel("Latitude (°N)")
+    fig.suptitle("Project NOAH Flood Risk and K-Means Clusters Across Laguna", fontsize=13, fontweight="bold")
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=160)
+
+    if show_plot:
+        plt.show()
+    plt.close()
