@@ -1,5 +1,11 @@
 oldDATA/
+cache/
+
+data/*
+!data/noah_flood_subset.csv
 *.geojson
 *.shp
+config.bat
+node_modules
 __pycache__/
-cache/
+*.pyc
