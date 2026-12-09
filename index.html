@@ -3,446 +3,553 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project NOAH Flood Hazard Classification in Laguna — CMSC 170</title>
+  <title>Laguna Flood Hazard Prediction — CMSC 170</title>
+  <meta name="description" content="From-scratch comparison of K-Nearest Neighbors, Naive Bayes, and K-Means Clustering on Project NOAH Laguna flood hazard maps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <p class="course-tag">CMSC 170 &middot; Introduction to Artificial Intelligence</p>
-      <h1>Flood Hazard Classification in Laguna Using From-Scratch Machine Learning Methods</h1>
-      <p class="subtitle">Comparing K-Nearest Neighbors, Naive Bayes, and K-Means Clustering on Project NOAH Flood Hazard Maps</p>
-    </div>
-    <nav class="site-nav" aria-label="Section navigation">
-      <div class="container">
-        <ul>
-          <li><a href="#title">Team</a></li>
-          <li><a href="#problem">Problem</a></li>
-          <li><a href="#dataset">Dataset</a></li>
-          <li><a href="#methods">Methods</a></li>
-          <li><a href="#setup">Setup</a></li>
-          <li><a href="#results">Results</a></li>
-          <li><a href="#discussion">Discussion</a></li>
-          <li><a href="#conclusion">Conclusion</a></li>
-          <li><a href="#references">References</a></li>
-          <li><a href="#links">Links</a></li>
-        </ul>
+  <div class="hero-wrapper">
+    <section class="hero-card" aria-label="Project overview">
+      <header class="topbar">
+        <a class="brand" href="#title">noah.laguna</a>
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="#problem">Problem</a>
+          <a href="#dataset">Dataset</a>
+          <a href="#methods">Methods</a>
+          <a href="#setup">Setup</a>
+          <a href="#results">Results</a>
+          <a href="#discussion">Discussion</a>
+          <a href="#links">Links</a>
+        </nav>
+        <a class="pill-cta" href="https://github.com/CMSC-170-Project/CMSC-170-Project" target="_blank" rel="noopener">GitHub Repo</a>
+      </header>
+
+      <div class="hero-middle">
+        <div class="hero-note">
+          <a class="down-circle" href="#results" aria-label="Jump to results">&#8595;</a>
+          <p>Three models written from scratch in pure Python, NumPy, and Matplotlib.</p>
+        </div>
+
+        <h1>Laguna flood risk,<br>modeled from scratch.</h1>
       </div>
-    </nav>
-  </header>
+
+      <footer class="hero-bottom">
+        <div class="hero-tag-row">
+          <span class="outline-pill">CMSC 170 AI Project</span>
+          <span class="arrow-line" aria-hidden="true">&#8594;</span>
+          <p>Comparing KNN, Naive Bayes, and K-Means on Project NOAH 100-year hazard maps.</p>
+        </div>
+        <div class="hero-stat-inline">
+          <strong>66.80%</strong>
+          <span>Top Test Acc (KNN)</span>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <div class="ticker-band" aria-label="Project highlights">
+    <div class="container ticker-inner">
+      <span>KNN: 66.80% Accuracy</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>CategoricalNB: 62.60% Accuracy</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>K-Means (k=3): 3812.39 SSE</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>2,500 Laguna Grid Points</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>Shared 80/20 Split (seed=42)</span>
+    </div>
+  </div>
 
   <main class="container">
     <!-- 1. Title and Group Members -->
-    <section id="title" class="card">
-      <h2>1. Title and Group Members</h2>
-      <p>
-        This project evaluates three classical machine learning algorithms written from scratch on spatial flood data for Laguna province, Philippines. All preprocessing, tuning, clustering, classification, and metric routines use only Python's standard library, NumPy, and Matplotlib.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Member</th>
-            <th>GitHub Handle</th>
-            <th>Assigned Contributions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Lara</td>
-            <td><code>chescasxtn</code></td>
-            <td>Pure-Python shapefile grid extractor, data cleaning and scaling pipeline, KNN implementation, evaluation metrics, Laguna flood maps, and GitHub Pages site</td>
-          </tr>
-          <tr>
-            <td>Kristan Louie Escarilla</td>
-            <td>&mdash;</td>
-            <td>Unified CLI runner combining all three models in <code>main.py</code>, KNN hyperparameter tuning review, and municipal error analysis</td>
-          </tr>
-          <tr>
-            <td>Yhannis</td>
-            <td><code>yhannis4</code></td>
-            <td>Categorical and Gaussian Naive Bayes implementation, 5-fold Macro-F1 tuning script, shared metrics module, and final branch merge</td>
-          </tr>
-          <tr>
-            <td>Janelle Maxine Mangalao</td>
-            <td><code>jnllaee</code></td>
-            <td>K-Means clustering implementation, elbow-curve analysis, cluster map integration, and shared CLI runner</td>
-          </tr>
-        </tbody>
-      </table>
+    <section id="title" class="section-block">
+      <div class="section-head">
+        <h2>Project Team<br>&amp; Scope</h2>
+        <p>Implemented from scratch with Python stdlib, NumPy, and Matplotlib—no scikit-learn, pandas, or geopandas.</p>
+      </div>
+
+      <div class="bento-four">
+        <article class="glass-card">
+          <span class="card-index">/01</span>
+          <h3>Lara</h3>
+          <p class="handle"><code>chescasxtn</code></p>
+          <p>Shapefile grid extractor, preprocessing pipeline, KNN classifier, evaluation maps, and GitHub Pages site.</p>
+        </article>
+
+        <article class="white-card">
+          <span class="card-index">/02</span>
+          <h3>Kristan Louie Escarilla</h3>
+          <p class="handle">Unified CLI</p>
+          <p>Combined KNN, K-Means, and Naive Bayes into <code>main.py</code>, updated documentation, and co-analyzed KNN tuning.</p>
+        </article>
+
+        <article class="glass-card">
+          <span class="card-index">/03</span>
+          <h3>Yhannis</h3>
+          <p class="handle"><code>yhannis4</code></p>
+          <p>From-scratch CategoricalNB and GaussianNB, Macro-F1 tuning benchmark, shared metrics module, and merges.</p>
+        </article>
+
+        <article class="glass-card">
+          <span class="card-index">/04</span>
+          <h3>Janelle Maxine Mangalao</h3>
+          <p class="handle"><code>jnllaee</code></p>
+          <p>K-Means standardization, multi-restart SSE solver, elbow curve analysis, and cluster map plots.</p>
+        </article>
+      </div>
     </section>
 
     <!-- 2. Problem Statement and Motivation -->
-    <section id="problem" class="card">
-      <h2>2. Problem Statement and Motivation</h2>
-      <p>
-        During typhoons and southwest monsoon rains, towns along Laguna de Bay and nearby river basins experience sharply varying flood depths over short distances. Project NOAH provides physics-simulated hazard maps for 5-year, 25-year, and 100-year rainfall return periods, grading each flooded area by expected water depth: Low (<code>1</code>: 0&ndash;0.5 m), Medium (<code>2</code>: &gt;0.5&ndash;1.5 m), and High (<code>3</code>: &gt;1.5 m).
-      </p>
-      <p>
-        Rather than treating hazard mapping as a GIS lookup exercise, we frame it as a shared prediction and spatial analysis problem: given a coordinate <code>(lon, lat)</code> inside Laguna and whether that spot floods during milder 5-year and 25-year events, how accurately can from-scratch models predict its extreme 100-year flood hazard level (<code>var</code>)? Comparing K-Nearest Neighbors, Naive Bayes, and K-Means side by side lets us examine how distance-based voting, feature-independent probabilities, and unlabeled centroids behave on real Philippine geospatial boundaries.
-      </p>
+    <section id="problem" class="section-block">
+      <div class="section-head">
+        <h2>Problem &amp;<br>Motivation</h2>
+        <p>Forecasting extreme flood severity across Laguna towns where depth jumps sharply between blocks.</p>
+      </div>
+
+      <div class="bento-two">
+        <article class="glass-card">
+          <span class="card-index">/01 &mdash; Context</span>
+          <p class="stat-display">3 Levels</p>
+          <p>Laguna towns around Laguna de Bay and river basins see uneven typhoon inundation graded by Project NOAH as Low (<code>1</code>: 0–0.5 m), Medium (<code>2</code>: &gt;0.5–1.5 m), and High (<code>3</code>: &gt;1.5 m).</p>
+        </article>
+
+        <article class="white-card">
+          <span class="card-index">/02 &mdash; Objective</span>
+          <h3>Predicting 100-year flood hazard</h3>
+          <p>Given a location's coordinates <code>(lon, lat)</code> and milder 5-year and 25-year flood risk, predict its 100-year hazard level (<code>var</code>) and compare distance, probabilistic, and clustering paradigms fairly.</p>
+        </article>
+      </div>
     </section>
 
     <!-- 3. Dataset Description -->
-    <section id="dataset" class="card">
-      <h2>3. Dataset Description</h2>
-      <p>
-        Our raw source is the BetterGovPH mirror of DOST-UP Project NOAH Flood Hazard Maps on Hugging Face, using the Laguna 5-year, 25-year, and 100-year ESRI shapefiles. Inspecting those shapefiles showed that each return period packs the entire province into just three MultiPolygon records totaling more than 546,000 rings. Reading huge polygon collections with <code>geopandas</code> was slow and outside course rules, so we built <code>extract_subset.py</code> using only Python's <code>struct</code>, <code>csv</code>, and <code>random</code> modules.
-      </p>
-      <p>
-        The extractor indexes ring bounding boxes into spatial buckets, lays a uniform <code>0.0027&deg;</code> (~300 m) grid across Laguna, and runs ray-casting point-in-polygon queries across all three hazard layers. Out of 6,585 flooded points in the 100-year layer, we randomly sampled 2,500 points (<code>seed = 42</code>) into <code>data/noah_flood_subset.csv</code>. No rows contain missing values (<code>0 invalid rows skipped</code>), though <code>handle_missing_values()</code> remains in place for general CSV input.
-      </p>
+    <section id="dataset" class="section-block">
+      <div class="section-head">
+        <h2>Dataset &amp;<br>Preprocessing</h2>
+        <p>Pure-Python ESRI shapefile extraction producing a clean 2,500-row subset from BetterGovPH Project NOAH layers.</p>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Column</th>
-            <th>Role</th>
-            <th>Type / Range</th>
-            <th>Observed Distribution (2,500 rows)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>lon</code></td>
-            <td>Input feature</td>
-            <td>Float (~121.02 to ~121.62 &deg;E)</td>
-            <td>Longitude easting across Laguna towns</td>
-          </tr>
-          <tr>
-            <td><code>lat</code></td>
-            <td>Input feature</td>
-            <td>Float (~13.97 to ~14.57 &deg;N)</td>
-            <td>Latitude northing across Laguna towns</td>
-          </tr>
-          <tr>
-            <td><code>hazard_5yr</code></td>
-            <td>Input feature</td>
-            <td>Integer in {0, 1, 2, 3}</td>
-            <td>0 (dry): 1,734 &middot; 1: 365 &middot; 2: 292 &middot; 3: 109</td>
-          </tr>
-          <tr>
-            <td><code>hazard_25yr</code></td>
-            <td>Input feature</td>
-            <td>Integer in {0, 1, 2, 3}</td>
-            <td>0 (dry): 1,503 &middot; 1: 421 &middot; 2: 394 &middot; 3: 182</td>
-          </tr>
-          <tr>
-            <td><code>var</code></td>
-            <td>Target class</td>
-            <td>Integer in {1, 2, 3}</td>
-            <td>Low (1): 853 (34.1%) &middot; Medium (2): 952 (38.1%) &middot; High (3): 695 (27.8%)</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="note">
-        Notice that 69.4% of sampled locations stay dry in the 5-year map and 60.1% stay dry in the 25-year map even though every sampled row floods at the 100-year level. That skew forces models to lean heavily on spatial coordinates whenever milder return periods read <code>0</code>.
-      </p>
+      <div class="bento-split">
+        <article class="glass-card">
+          <span class="card-index">/03 &mdash; Grid Extraction</span>
+          <h3>From MultiPolygons to CSV</h3>
+          <ul class="clean-list">
+            <li>Each Laguna shapefile stores 3 massive MultiPolygon records spanning 546,000+ rings.</li>
+            <li><code>extract_subset.py</code> parses binary <code>.shp</code>/<code>.dbf</code> files via <code>struct</code> and ray casting on a <code>0.0027°</code> (~300 m) grid.</li>
+            <li>Sampled <strong>2,500</strong> of 6,585 flooded points (<code>seed=42</code>) into <code>data/noah_flood_subset.csv</code> with <strong>0 missing rows</strong>.</li>
+            <li><strong>Zero skew challenge:</strong> 69.4% of rows stay dry (<code>0</code>) at 5-year and 60.1% at 25-year.</li>
+          </ul>
+        </article>
+
+        <article class="white-card table-card">
+          <span class="card-index">Schema &amp; Counts (n = 2,500)</span>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Role</th>
+                  <th>Range &amp; Observed Counts</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>lon</code>, <code>lat</code></td>
+                  <td>Features</td>
+                  <td>121.02–121.62 &deg;E &middot; 13.97–14.57 &deg;N</td>
+                </tr>
+                <tr>
+                  <td><code>hazard_5yr</code></td>
+                  <td>Feature</td>
+                  <td><code>0</code>: 1,734 &middot; <code>1</code>: 365 &middot; <code>2</code>: 292 &middot; <code>3</code>: 109</td>
+                </tr>
+                <tr>
+                  <td><code>hazard_25yr</code></td>
+                  <td>Feature</td>
+                  <td><code>0</code>: 1,503 &middot; <code>1</code>: 421 &middot; <code>2</code>: 394 &middot; <code>3</code>: 182</td>
+                </tr>
+                <tr>
+                  <td><code>var</code> (100-yr)</td>
+                  <td>Target</td>
+                  <td><strong>Low (1): 853 (34.1%)</strong> &middot; Med (2): 952 (38.1%) &middot; High (3): 695 (27.8%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- 4. Methods -->
-    <section id="methods" class="card">
-      <h2>4. Methods</h2>
-      <p>
-        Each algorithm lives in its own module using pure Python and NumPy arrays, with no calls to <code>scikit-learn</code>, <code>pandas</code>, <code>scipy</code>, or <code>geopandas</code>.
-      </p>
+    <section id="methods" class="section-block">
+      <div class="section-head">
+        <h2>Three Models<br>From Scratch</h2>
+        <p>Distinct learning assumptions tested over the exact same feature columns.</p>
+      </div>
 
-      <div class="method-grid">
-        <article class="method-box">
-          <h3>K-Nearest Neighbors (<code>knn.py</code>)</h3>
-          <p>
-            KNN stores the scaled training set and predicts a test point's hazard class from its <code>k</code> closest training neighbors under Euclidean (L2) distance. Because <code>lon</code> sits near 121 while <code>hazard_5yr</code> ranges from 0 to 3, <code>min_max_scale()</code> maps every feature into <code>[0, 1]</code> using training-fold bounds only so coordinates do not drown out prior flood severity. Ties in majority voting break deterministically in favor of the class belonging to the single nearest neighbor.
-          </p>
+      <div class="bento-three">
+        <article class="glass-card">
+          <span class="card-index">/01 &mdash; Instance-Based</span>
+          <h3>K-Nearest Neighbors</h3>
+          <p>Computes Euclidean (L2) distance over Min-Max scaled features fitted strictly on training folds so longitude (~121) does not overwhelm 0–3 flood ratings. Breaks voting ties via the single nearest point.</p>
+          <p class="file-chip"><code>knn.py</code> &middot; <code>data_prep.py</code></p>
         </article>
 
-        <article class="method-box">
-          <h3>Naive Bayes (<code>naive_bayes.py</code>, <code>run_nb.py</code>)</h3>
-          <p>
-            Naive Bayes predicts the hazard level that maximizes log posterior probability under conditional independence across the four input features. We tested two from-scratch formulations: <code>CategoricalNB</code>, which discretizes numeric coordinates via <code>QuantileBinner</code> (using <code>np.quantile</code> and <code>np.searchsorted</code>) with Laplace smoothing <code>k</code>, and <code>GaussianNB</code>, which models class-conditional feature likelihoods as normal distributions regularized by <code>var_smoothing</code> times maximum feature variance. Both are compared against a <code>baseline_majority</code> rule.
-          </p>
+        <article class="white-card">
+          <span class="card-index">/02 &mdash; Probabilistic</span>
+          <h3>Naive Bayes</h3>
+          <p>Predicts maximum log posterior under conditional independence. <code>CategoricalNB</code> bins coordinates with <code>QuantileBinner</code> and Laplace smoothing <code>k</code>; <code>GaussianNB</code> uses normal likelihoods with <code>var_smoothing</code>.</p>
+          <p class="file-chip"><code>naive_bayes.py</code> &middot; <code>run_nb.py</code></p>
         </article>
 
-        <article class="method-box">
-          <h3>K-Means Clustering (<code>kmeans.py</code>)</h3>
-          <p>
-            K-Means groups all 2,500 locations without seeing target <code>var</code> labels. Features first pass through z-score <code>standardize()</code> (mean 0, unit standard deviation). For each cluster count, <code>best_kmeans()</code> runs <code>restarts = 10</code> initializations sampled randomly without replacement from distinct rows, updating centroids by cluster means until maximum centroid shift drops below <code>tol = 1e-6</code> (up to 300 iterations). Final centroids convert back to original units with <code>unstandardize()</code>.
-          </p>
+        <article class="glass-card">
+          <span class="card-index">/03 &mdash; Unsupervised</span>
+          <h3>K-Means Clustering</h3>
+          <p>Clusters all 2,500 points on z-score standardized features without target <code>var</code> labels. Runs 10 distinct random restarts up to 300 iterations (<code>tol=1e-6</code>), picking lowest SSE and unstandardizing centroids.</p>
+          <p class="file-chip"><code>kmeans.py</code> &middot; <code>main.py</code></p>
         </article>
       </div>
     </section>
 
     <!-- 5. Experimental Setup -->
-    <section id="setup" class="card">
-      <h2>5. Experimental Setup</h2>
-      <p>
-        To keep evaluation fair across supervised models, <code>data_prep.py</code> performs one shuffled 80/20 split with <code>RANDOM_SEED = 42</code> and saves exact indices to <code>results/split_indices.json</code> (2,000 training rows, 500 test rows). Both <code>main.py</code> and <code>run_nb.py</code> read that shared file so KNN and Naive Bayes train and test on the same examples. Scaling and quantile bin edges are computed strictly inside training data and per cross-validation fold to avoid data leakage.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Pipeline</th>
-            <th>Entrypoint</th>
-            <th>Tuning / Search Grid</th>
-            <th>Evaluation Metrics</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>main.py</code> + KNN</td>
-            <td><code>python main.py knn</code> (or <code>python main.py</code> for all models)</td>
-            <td>5-fold CV over <code>k</code> in [1, 3, 5, 7, 9, 11, 13, 15] using CV Accuracy</td>
-            <td>Accuracy, Macro Precision, Macro Recall, Macro F1, 3&times;3 Confusion Matrix, 25-town accuracy breakdown</td>
-          </tr>
-          <tr>
-            <td>Naive Bayes</td>
-            <td><code>python main.py nb</code> (or <code>python run_nb.py</code>)</td>
-            <td>5-fold CV using Macro-F1: <code>CategoricalNB</code> over <code>k</code> in [0.001, 0.01, 0.1, 1.0, 10.0] and <code>n_bins</code> in [5, 10, 20, 30]; <code>GaussianNB</code> over <code>var_smoothing</code> in [1e-9, 1e-6, 1e-3, 1e-1, 1.0]</td>
-            <td>Accuracy, Macro Precision, Macro Recall, Macro F1, per-class F1, 3&times;3 Confusion Matrix, 25-town accuracy breakdown (vs. majority baseline)</td>
-          </tr>
-          <tr>
-            <td>K-Means</td>
-            <td><code>python main.py kmeans</code></td>
-            <td>Elbow sweep over <code>k</code> in [1, 2, 3, 4, 5, 6] with <code>restarts = 10</code>, <code>seed = 42</code> on all 2,500 standardized rows</td>
-            <td>Within-Cluster SSE, iteration count, and unstandardized cluster centroids</td>
-          </tr>
-        </tbody>
-      </table>
+    <section id="setup" class="section-block">
+      <div class="section-head">
+        <h2>Experimental<br>Setup</h2>
+        <p>Shared split, leak-free cross-validation, and custom evaluation metrics written in pure Python and NumPy.</p>
+      </div>
+
+      <article class="glass-card wide-card">
+        <div class="wide-split">
+          <div>
+            <span class="card-index">/04 &mdash; Reproducibility</span>
+            <h3>Shared 80 / 20 Split &amp; CLI</h3>
+            <p><code>data_prep.py</code> saves 2,000 train and 500 test indices (<code>seed=42</code>) in <code>results/split_indices.json</code> so KNN and Naive Bayes evaluate identical unseen test rows. Run <code>python main.py</code> for all models together.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="dark-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Command</th>
+                  <th>Tuning / Grid</th>
+                  <th>Metrics</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>KNN</td>
+                  <td><code>python main.py knn</code></td>
+                  <td>5-fold CV Acc over <code>k</code> in [1..15] (odd)</td>
+                  <td>Acc, Macro-PRF1, 3&times;3 CM, 25 towns</td>
+                </tr>
+                <tr>
+                  <td>Naive Bayes</td>
+                  <td><code>python main.py nb</code></td>
+                  <td>5-fold CV Macro-F1: <code>k</code> [0.001..10], <code>n_bins</code> [5..30]; <code>vs</code> [1e-9..1]</td>
+                  <td>Acc, Macro-PRF1, per-class F1, 25 towns vs. baseline</td>
+                </tr>
+                <tr>
+                  <td>K-Means</td>
+                  <td><code>python main.py kmeans</code></td>
+                  <td>Elbow <code>k</code> in [1..6], 10 restarts, final <code>k=3</code></td>
+                  <td>Within-Cluster SSE, iterations, centroids</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- 6. Results -->
-    <section id="results" class="card">
-      <h2>6. Results</h2>
-      <p>
-        On the shared 500-point test split, KNN achieved the strongest classification score across every aggregate metric, beating <code>CategoricalNB</code> by 4.2 percentage points in Accuracy and 0.0442 in Macro-F1. Both tuned supervised models cleared the majority-class baseline (38.40% Accuracy, always predicting Class 2).
-      </p>
-
-      <h3>Model Comparison Summary</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Method</th>
-            <th>Type</th>
-            <th>Selected Parameters</th>
-            <th>Test Accuracy</th>
-            <th>Macro Precision</th>
-            <th>Macro Recall</th>
-            <th>Macro F1</th>
-            <th>Within-Cluster SSE</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Majority Baseline</td>
-            <td>Baseline</td>
-            <td>Always Class 2</td>
-            <td>38.40%</td>
-            <td>0.1280</td>
-            <td>0.3333</td>
-            <td>0.1850</td>
-            <td>&mdash;</td>
-          </tr>
-          <tr>
-            <td>Gaussian Naive Bayes</td>
-            <td>Supervised</td>
-            <td><code>var_smoothing = 1.0</code></td>
-            <td>51.40%</td>
-            <td>0.6794</td>
-            <td>0.5099</td>
-            <td>0.5047</td>
-            <td>&mdash;</td>
-          </tr>
-          <tr>
-            <td>Categorical Naive Bayes</td>
-            <td>Supervised</td>
-            <td><code>k = 10.0</code>, <code>n_bins = 20</code></td>
-            <td>62.60%</td>
-            <td>0.6449</td>
-            <td>0.6369</td>
-            <td>0.6272</td>
-            <td>&mdash;</td>
-          </tr>
-          <tr class="highlight-row">
-            <td><strong>K-Nearest Neighbors</strong></td>
-            <td>Supervised</td>
-            <td><code>k = 9</code>, Euclidean L2</td>
-            <td><strong>66.80%</strong></td>
-            <td><strong>0.6726</strong></td>
-            <td><strong>0.6738</strong></td>
-            <td><strong>0.6714</strong></td>
-            <td>&mdash;</td>
-          </tr>
-          <tr>
-            <td>K-Means Clustering</td>
-            <td>Unsupervised</td>
-            <td><code>k = 3</code>, 10 restarts (13 iters)</td>
-            <td>N/A (Unsupervised)</td>
-            <td>N/A</td>
-            <td>N/A</td>
-            <td>N/A</td>
-            <td>3812.3936</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h3>Supervised Per-Class F1 &amp; Confusion Matrices (Test Set, n = 500)</h3>
-      <div class="matrix-grid">
-        <div class="matrix-box">
-          <h4>KNN (<code>k = 9</code>)</h4>
-          <p class="small-meta">Per-Class F1 &mdash; Low: 0.6723 &middot; Med: 0.6281 &middot; High: 0.7138</p>
-          <table>
-            <thead>
-              <tr><th>Actual \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
-            </thead>
-            <tbody>
-              <tr><th>1 (165)</th><td>119</td><td>29</td><td>17</td></tr>
-              <tr><th>2 (192)</th><td>56</td><td>114</td><td>22</td></tr>
-              <tr><th>3 (143)</th><td>14</td><td>28</td><td>101</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="matrix-box">
-          <h4>CategoricalNB (<code>k = 10.0, bins = 20</code>)</h4>
-          <p class="small-meta">Per-Class F1 &mdash; Low: 0.6432 &middot; Med: 0.5528 &middot; High: 0.6857</p>
-          <table>
-            <thead>
-              <tr><th>Actual \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
-            </thead>
-            <tbody>
-              <tr><th>1 (165)</th><td>128</td><td>16</td><td>21</td></tr>
-              <tr><th>2 (192)</th><td>83</td><td>89</td><td>20</td></tr>
-              <tr><th>3 (143)</th><td>22</td><td>25</td><td>96</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="matrix-box">
-          <h4>GaussianNB (<code>var_smoothing = 1.0</code>)</h4>
-          <p class="small-meta">Per-Class F1 &mdash; Low: 0.5301 &middot; Med: 0.5159 &middot; High: 0.4681</p>
-          <table>
-            <thead>
-              <tr><th>Actual \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
-            </thead>
-            <tbody>
-              <tr><th>1 (165)</th><td>132</td><td>33</td><td>0</td></tr>
-              <tr><th>2 (192)</th><td>110</td><td>81</td><td>1</td></tr>
-              <tr><th>3 (143)</th><td>91</td><td>8</td><td>44</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <section id="results" class="section-block">
+      <div class="section-head">
+        <h2>Experimental<br>Results</h2>
+        <p>KNN led supervised prediction on every metric, followed by tuned CategoricalNB.</p>
       </div>
 
-      <h3>K-Means Elbow Curve &amp; Cluster Centroids (All 2,500 Points)</h3>
-      <div class="two-col">
-        <div>
+      <article class="white-card table-card">
+        <span class="card-index">Side-by-Side Comparison (Test Set n = 500 &middot; seed = 42)</span>
+        <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Clusters (k)</th><th>Within-Cluster SSE</th></tr>
+              <tr>
+                <th>Model</th>
+                <th>Best Parameters</th>
+                <th>Accuracy</th>
+                <th>Macro Prec</th>
+                <th>Macro Rec</th>
+                <th>Macro F1</th>
+                <th>SSE</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>1</td><td>10000.0000</td></tr>
-              <tr><td>2</td><td>5968.0253</td></tr>
-              <tr><td><strong>3</strong></td><td><strong>3812.3936</strong></td></tr>
-              <tr><td>4</td><td>2734.1488</td></tr>
-              <tr><td>5</td><td>2279.9573</td></tr>
-              <tr><td>6</td><td>1964.5466</td></tr>
+              <tr>
+                <td>Majority Baseline</td>
+                <td>Always Class 2</td>
+                <td>38.40%</td>
+                <td>0.1280</td>
+                <td>0.3333</td>
+                <td>0.1850</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="row-win">
+                <td><strong>K-Nearest Neighbors</strong></td>
+                <td><code>k = 9</code>, Euclidean L2</td>
+                <td><strong>66.80%</strong></td>
+                <td><strong>0.6726</strong></td>
+                <td><strong>0.6738</strong></td>
+                <td><strong>0.6714</strong></td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>Categorical Naive Bayes</td>
+                <td><code>k = 10.0</code>, <code>n_bins = 20</code></td>
+                <td>62.60%</td>
+                <td>0.6449</td>
+                <td>0.6369</td>
+                <td>0.6272</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>Gaussian Naive Bayes</td>
+                <td><code>var_smoothing = 1.0</code></td>
+                <td>51.40%</td>
+                <td>0.6794</td>
+                <td>0.5099</td>
+                <td>0.5047</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>K-Means Clustering</td>
+                <td><code>k = 3</code>, 10 restarts (13 iters)</td>
+                <td>N/A (Unsupervised)</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>3812.3936</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <div>
-          <table>
-            <thead>
-              <tr><th>Cluster</th><th>Points</th><th>Centroid [lon, lat, 5yr, 25yr]</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Cluster 0</td><td>1,192</td><td><code>[121.2460, 14.1833, 0.1720, 0.3532]</code></td></tr>
-              <tr><td>Cluster 1</td><td>762</td><td><code>[121.4751, 14.3780, 0.0223, 0.0801]</code></td></tr>
-              <tr><td>Cluster 2</td><td>546</td><td><code>[121.3108, 14.1959, 1.9304, 2.3315]</code></td></tr>
-            </tbody>
-          </table>
-        </div>
+      </article>
+
+      <div class="bento-three compact-matrices">
+        <article class="white-card table-card">
+          <h4>KNN (<code>k = 9</code>) Confusion</h4>
+          <p class="meta-line">F1 &mdash; Low: 0.6723 &middot; Med: 0.6281 &middot; High: 0.7138</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>True \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1 (165)</th><td>119</td><td>29</td><td>17</td></tr>
+                <tr><th>2 (192)</th><td>56</td><td>114</td><td>22</td></tr>
+                <tr><th>3 (143)</th><td>14</td><td>28</td><td>101</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="white-card table-card">
+          <h4>CategoricalNB Confusion</h4>
+          <p class="meta-line">F1 &mdash; Low: 0.6432 &middot; Med: 0.5528 &middot; High: 0.6857</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>True \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1 (165)</th><td>128</td><td>16</td><td>21</td></tr>
+                <tr><th>2 (192)</th><td>83</td><td>89</td><td>20</td></tr>
+                <tr><th>3 (143)</th><td>22</td><td>25</td><td>96</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="white-card table-card">
+          <h4>GaussianNB Confusion</h4>
+          <p class="meta-line">F1 &mdash; Low: 0.5301 &middot; Med: 0.5159 &middot; High: 0.4681</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>True \ Pred</th><th>1</th><th>2</th><th>3</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>1 (165)</th><td>132</td><td>33</td><td>0</td></tr>
+                <tr><th>2 (192)</th><td>110</td><td>81</td><td>1</td></tr>
+                <tr><th>3 (143)</th><td>91</td><td>8</td><td>44</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
       </div>
 
-      <h3>Tuning &amp; Spatial Result Figures</h3>
+      <div class="bento-split">
+        <article class="white-card table-card">
+          <h4>K-Means Elbow SSE (All 2,500 Pts)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Clusters (k)</th><th>Within-Cluster SSE</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>10000.0000</td></tr>
+                <tr><td>2</td><td>5968.0253</td></tr>
+                <tr class="row-win"><td><strong>3 (Chosen)</strong></td><td><strong>3812.3936</strong></td></tr>
+                <tr><td>4</td><td>2734.1488</td></tr>
+                <tr><td>5</td><td>2279.9573</td></tr>
+                <tr><td>6</td><td>1964.5466</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="white-card table-card">
+          <h4>K-Means Centroids (<code>k = 3</code>)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Cluster</th><th>Points</th><th>Centroid [lon, lat, 5yr, 25yr]</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Cluster 0</td><td>1,192</td><td><code>[121.2460, 14.1833, 0.1720, 0.3532]</code></td></tr>
+                <tr><td>Cluster 1</td><td>762</td><td><code>[121.4751, 14.3780, 0.0223, 0.0801]</code></td></tr>
+                <tr><td>Cluster 2</td><td>546</td><td><code>[121.3108, 14.1959, 1.9304, 2.3315]</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
       <div class="figure-grid">
-        <figure>
-          <img src="results/k_vs_accuracy.png" alt="Line chart showing 5-fold cross-validation accuracy for KNN across k=1 to k=15, peaking at k=9 with 66.60 percent accuracy">
-          <figcaption>KNN 5-fold cross-validation accuracy peaks at <code>k = 9</code> (66.60%), outperforming <code>k = 1</code> (62.05%) by smoothing noisy boundary labels.</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/k_vs_accuracy.png" alt="KNN 5-fold CV accuracy curve peaking at k=9 with 66.60 percent">
+          <figcaption>KNN CV peaks at <code>k = 9</code> (66.60%), outperforming noisy <code>k = 1</code> (62.05%).</figcaption>
         </figure>
-        <figure>
-          <img src="results/nb_tuning.png" alt="Naive Bayes hyperparameter tuning results for CategoricalNB and GaussianNB measured by 5-fold cross-validation Macro-F1">
-          <figcaption>Naive Bayes 5-fold CV Macro-F1 tuning selects <code>CategoricalNB</code> at <code>k = 10.0, n_bins = 20</code> (0.6512 CV Macro-F1) over <code>GaussianNB</code> (0.4748 at <code>var_smoothing = 1.0</code>).</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/nb_tuning.png" alt="CategoricalNB and GaussianNB 5-fold CV Macro-F1 curves">
+          <figcaption>CategoricalNB peaks at <code>k = 10, n_bins = 20</code> (0.6512 CV Macro-F1).</figcaption>
         </figure>
-        <figure>
-          <img src="results/laguna_flood_map.png" alt="Side-by-side map of Laguna comparing actual 100-year flood hazard classes against KNN predictions with misclassified points marked">
-          <figcaption>Actual vs. KNN-predicted 100-year flood risk across Laguna (66.80% test accuracy). Town-center accuracy reaches 94.7% in Santa Cruz and 86.0% in Calamba, dropping to 25.0% in Majayjay.</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/laguna_flood_map.png" alt="Actual vs KNN predicted 100-year flood hazard across Laguna">
+          <figcaption>KNN map: 94.7% acc in Santa Cruz, 86.0% in Calamba, 25.0% in Majayjay.</figcaption>
         </figure>
-        <figure>
-          <img src="results/nb_flood_map.png" alt="Map comparing Categorical Naive Bayes flood hazard predictions against actual Project NOAH hazard classes in Laguna">
-          <figcaption>Spatial prediction map for tuned <code>CategoricalNB</code> on the shared 500-point test split (62.60% accuracy, 0.6272 Macro-F1).</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/nb_flood_map.png" alt="Actual vs CategoricalNB predicted flood hazard across Laguna">
+          <figcaption>CategoricalNB map: 84.2% acc in Santa Cruz, dropping to 15.4% in Biñan.</figcaption>
         </figure>
-        <figure>
-          <img src="results/kmeans_elbow.png" alt="Elbow curve plotting Within-Cluster SSE from k=1 to k=6 showing sharp drops through k=3">
-          <figcaption>K-Means elbow curve on standardized features: SSE drops sharply from 10,000.00 (<code>k = 1</code>) to 3,812.39 (<code>k = 3</code>) before flattening past <code>k = 4</code>.</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/kmeans_elbow.png" alt="K-Means Within-Cluster SSE elbow curve from k=1 to k=6">
+          <figcaption>SSE drops steeply to <code>k = 3</code> (3812.39) before flattening past <code>k = 4</code>.</figcaption>
         </figure>
-        <figure>
-          <img src="results/kmeans_flood_map.png" alt="Side-by-side Laguna map comparing actual 100-year flood classes against K-Means cluster assignments for k=3">
-          <figcaption>Actual 100-year hazard vs. K-Means clusters (<code>k = 3</code>): Cluster 2 (green) isolates lakeshore chronic flood pockets averaging 1.93 (5-yr) and 2.33 (25-yr).</figcaption>
+        <figure class="white-card plot-card">
+          <img src="results/kmeans_flood_map.png" alt="Actual 100-year flood classes beside K-Means k=3 spatial clusters">
+          <figcaption>Cluster 2 (green) isolates lakeshore chronic flood pockets (1.93 5-yr / 2.33 25-yr).</figcaption>
         </figure>
       </div>
     </section>
 
     <!-- 7. Discussion -->
-    <section id="discussion" class="card">
-      <h2>7. Discussion</h2>
-      <p>
-        KNN outperformed both Naive Bayes variants because flooding across Laguna is spatially continuous within watersheds and flat lakeshore plains. Nearby coordinates with matching 5-year and 25-year histories tend to sit inside the same floodplain polygon, so local Euclidean voting handles irregular multi-town flood shapes directly. Tuning <code>k = 9</code> improved over <code>k = 1</code> (62.05% vs. 66.60% CV accuracy) because grid points close to transition edges between Low and Medium depth benefit from neighborhood consensus rather than trusting one nearest point. Performance still varied sharply by municipality: lakeshore and flatland towns like Santa Cruz (94.7% across 19 test points), Pila (86.2%), and Calamba (86.0%) clustered cleanly, while sloped or mixed foothill towns like Majayjay (25.0%), Cavinti (31.2%), and Lumban (37.5%) saw frequent boundary overlap.
-      </p>
-      <p>
-        Between the two Naive Bayes implementations, quantile binning gave <code>CategoricalNB</code> (62.60% accuracy) a major edge over <code>GaussianNB</code> (51.40%). Hazard levels along Laguna de Bay form irregular arcs and river corridors, not single Gaussian bells centered on one coordinate mean. As a result, <code>GaussianNB</code> collapsed toward Low-hazard predictions and misclassified 91 out of 143 actual High-hazard test points as Low (0.4681 High F1). Even with 20 quantile bins, <code>CategoricalNB</code> assumes <code>lon</code> and <code>lat</code> are conditionally independent given <code>var</code>, which breaks down along diagonal shorelines and pulled Medium-hazard recall down to 46.4% (89 of 192).
-      </p>
-      <p>
-        K-Means at <code>k = 3</code> surfaced a different pattern without labels: Cluster 2 (546 points) captured Laguna's recurring flood belt along Calamba, Victoria, and Santa Cruz with high 5-year (1.9304) and 25-year (2.3315) centroids, whereas Cluster 1 (762 points) grouped northeastern towns around Santa Maria, Siniloan, and Pagsanjan with near-zero prior flood means (0.0223 and 0.0801). Comparing the two map panels in <code>kmeans_flood_map.png</code> shows why unsupervised clustering cannot stand in for a classifier here: Santa Maria and Siniloan sit inside Cluster 1's low-5-year region, yet contain dense pockets of High 100-year hazard on the actual hazard map.
-      </p>
-      <p>
-        The main ceiling across all models comes from the available feature space. More than 60% of grid points carry <code>0</code> in both <code>hazard_5yr</code> and <code>hazard_25yr</code>, and terrain elevation, slope, river proximity, and soil drainage are absent from the shapefiles. Adding Digital Elevation Model (DEM) height and distance-to-water features, or weighting KNN votes by inverse distance (<code>1 / d</code>), would give future versions sharper separation in transition towns.
-      </p>
+    <section id="discussion" class="section-block">
+      <div class="section-head">
+        <h2>Discussion &amp;<br>Trade-Offs</h2>
+        <p>What Laguna's spatial geography exposed about each algorithm.</p>
+      </div>
+
+      <div class="bento-two">
+        <article class="glass-card">
+          <span class="card-index">/01 &mdash; KNN Spatial Fit</span>
+          <h3>Local voting fits irregular basins</h3>
+          <p>Nearby grid cells share drainage terrain, giving <code>KNN (k=9)</code> 66.80% accuracy. Lakeshore flats scored up to 94.7% (Santa Cruz) and 86.0% (Calamba), whereas sloped transition towns like Majayjay (25.0%) mixed boundaries.</p>
+        </article>
+
+        <article class="glass-card">
+          <span class="card-index">/02 &mdash; Naive Bayes</span>
+          <h3>Binning beats Gaussian bells</h3>
+          <p><code>GaussianNB</code> (51.40%) collapsed toward Low risk, misclassifying 91 of 143 High points. Quantile bins let <code>CategoricalNB</code> capture patches (62.60%), though assuming coordinate independence hurt Medium recall (46.4%).</p>
+        </article>
+
+        <article class="glass-card">
+          <span class="card-index">/03 &mdash; Unsupervised Clusters</span>
+          <h3>What K-Means revealed without labels</h3>
+          <p>Cluster 2 (546 pts) isolated recurring lakeshore flooding (2.33 mean 25-yr). However, northeast towns in Cluster 1 averaged near zero prior risk yet held dense 100-year High hazard pockets.</p>
+        </article>
+
+        <article class="white-card">
+          <span class="card-index">/04 &mdash; Limits &amp; Next Steps</span>
+          <h3>Missing terrain elevation features</h3>
+          <p>Over 60% of rows read <code>0</code> at 5-year and 25-year levels, and elevation, slope, and river proximity are absent. Adding DEM height and inverse-distance KNN weights (<code>1 / d</code>) are clear next improvements.</p>
+        </article>
+      </div>
     </section>
 
     <!-- 8. Conclusion -->
-    <section id="conclusion" class="card">
-      <h2>8. Conclusion</h2>
-      <p>
-        Writing all preprocessing, cross-validation, metrics, and models using only Python's standard library, NumPy, and Matplotlib forced us to solve real spatial engineering and modeling constraints first-hand. Converting Laguna's massive Project NOAH MultiPolygons into a clean 2,500-point grid dataset allowed fair benchmarking across all three paradigms. On the shared 500-point test split, <code>KNN (k = 9)</code> led supervised classification at 66.80% accuracy (0.6714 Macro-F1), <code>CategoricalNB</code> ranked second at 62.60% (0.6272 Macro-F1), <code>GaussianNB</code> struggled with non-Gaussian map shapes at 51.40% (0.5047 Macro-F1), and <code>K-Means (k = 3)</code> grouped recurring multi-return-period flood pockets cleanly with an SSE of 3812.3936.
-      </p>
+    <section id="conclusion" class="section-block">
+      <div class="section-head">
+        <h2>Conclusion</h2>
+        <p>Summary of building and benchmarking all three algorithms from scratch.</p>
+      </div>
+
+      <article class="glass-card wide-card">
+        <div class="conclusion-row">
+          <div class="metric-badges">
+            <div class="mini-stat"><strong>66.80%</strong><span>KNN Accuracy</span></div>
+            <div class="mini-stat"><strong>0.6272</strong><span>CategoricalNB F1</span></div>
+            <div class="mini-stat"><strong>3812.39</strong><span>K-Means SSE (k=3)</span></div>
+          </div>
+          <p>Converting Laguna's MultiPolygons into a reproducible 2,500-point benchmark let every model run cleanly with pure stdlib, NumPy, and Matplotlib. Local distance voting in <code>KNN (k=9)</code> handled spatial flood corridors best (0.6714 Macro-F1), <code>CategoricalNB</code> trailed slightly via binned regions, and <code>K-Means (k=3)</code> separated chronic lakeshore hazard clusters without supervision.</p>
+        </div>
+      </article>
     </section>
 
-    <!-- 9. References -->
-    <section id="references" class="card">
-      <h2>9. References</h2>
-      <ol class="ref-list">
-        <li>DOST-UP Project NOAH &amp; BetterGovPH. <em>Project NOAH Flood Hazard Maps (5-year, 25-year, and 100-year Laguna layers)</em>. Hugging Face Dataset Repository: <a href="https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps/tree/main/Flood" target="_blank" rel="noopener">bettergovph/project-noah-hazard-maps</a>.</li>
-        <li>ESRI (1998). <em>ESRI Shapefile Technical Description</em> (binary <code>.shp</code> and <code>.dbf</code> format specifications used in <code>extract_subset.py</code>).</li>
-        <li>Cover, T. M., &amp; Hart, P. E. (1967). Nearest neighbor pattern classification. <em>IEEE Transactions on Information Theory</em>, 13(1), 21&ndash;27.</li>
-        <li>Russell, S., &amp; Norvig, P. (2020). <em>Artificial Intelligence: A Modern Approach</em> (4th ed.). Pearson.</li>
-        <li>MacQueen, J. (1967) &amp; Lloyd, S. (1982). K-Means clustering and least-squares quantization via iterative centroid updates.</li>
-      </ol>
-    </section>
+    <!-- 9. References & 10. Links -->
+    <div class="bento-two bottom-duo">
+      <section id="references" class="glass-card">
+        <span class="card-index">/09 &mdash; Sources</span>
+        <h2>References</h2>
+        <ol class="ref-list">
+          <li>DOST-UP Project NOAH &amp; BetterGovPH. <em>Laguna 5yr, 25yr &amp; 100yr Flood Maps</em>. <a href="https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps/tree/main/Flood" target="_blank" rel="noopener">Hugging Face Dataset</a>.</li>
+          <li>ESRI (1998). <em>Shapefile Technical Description</em> (binary <code>.shp</code>/<code>.dbf</code> spec).</li>
+          <li>Cover &amp; Hart (1967). Nearest neighbor classification. <em>IEEE Trans. Info. Theory</em>.</li>
+          <li>Russell &amp; Norvig (2020). <em>Artificial Intelligence: A Modern Approach</em> (4th ed.).</li>
+          <li>MacQueen (1967) &amp; Lloyd (1982). K-Means iterative centroid partitioning.</li>
+        </ol>
+      </section>
 
-    <!-- 10. Links -->
-    <section id="links" class="card">
-      <h2>10. Links</h2>
-      <ul class="link-list">
-        <li>GitHub Repository: <a href="https://github.com/jnllaee/CMSC-170-Project" target="_blank" rel="noopener">https://github.com/jnllaee/CMSC-170-Project</a></li>
-        <li>Final Codebase Branch (<code>escarilla-main</code>): <a href="https://github.com/jnllaee/CMSC-170-Project/tree/escarilla-main" target="_blank" rel="noopener">https://github.com/jnllaee/CMSC-170-Project/tree/escarilla-main</a></li>
-        <li>Presentation Slides (Canva): <a href="https://canva.link/jesm4qrfmrsliof" target="_blank" rel="noopener">https://canva.link/jesm4qrfmrsliof</a></li>
-        <li>Live GitHub Pages Site: <a href="https://jnllaee.github.io/CMSC-170-Project/" target="_blank" rel="noopener">https://jnllaee.github.io/CMSC-170-Project/</a></li>
-      </ul>
-    </section>
+      <section id="links" class="white-card">
+        <span class="card-index">/10 &mdash; Project Links</span>
+        <h2>Links</h2>
+        <div class="link-pills">
+          <a class="link-row" href="https://github.com/CMSC-170-Project/CMSC-170-Project" target="_blank" rel="noopener">
+            <span>GitHub Repository</span>
+            <span>CMSC-170-Project &#8599;</span>
+          </a>
+          <a class="link-row" href="https://github.com/CMSC-170-Project/CMSC-170-Project/tree/escarilla-main" target="_blank" rel="noopener">
+            <span>Final Code Branch</span>
+            <span>escarilla-main &#8599;</span>
+          </a>
+          <a class="link-row" href="https://canva.link/jesm4qrfmrsliof" target="_blank" rel="noopener">
+            <span>Presentation Slides</span>
+            <span>Canva Deck &#8599;</span>
+          </a>
+          <a class="link-row" href="https://cmsc-170-project.github.io/CMSC-170-Project/" target="_blank" rel="noopener">
+            <span>GitHub Pages Site</span>
+            <span>cmsc-170-project.github.io &#8599;</span>
+          </a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>CMSC 170 AI Project &middot; Laguna Flood Hazard Classification &middot; Built with semantic HTML5 and CSS</p>
+      <p>CMSC 170 &middot; Flood Hazard Prediction in Laguna &middot; Pure HTML5 &amp; CSS</p>
     </div>
   </footer>
 </body>

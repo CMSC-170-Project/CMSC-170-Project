@@ -11,8 +11,8 @@ From-scratch implementations of three models — K-Nearest Neighbors (KNN), K-Me
 
 ## Links
 
-- **GitHub Repository:** [github.com/jnllaee/CMSC-170-Project](https://github.com/jnllaee/CMSC-170-Project)
-- **GitHub Pages Site:** [jnllaee.github.io/CMSC-170-Project](https://jnllaee.github.io/CMSC-170-Project/)
+- **GitHub Repository:** [github.com/CMSC-170-Project/CMSC-170-Project](https://github.com/CMSC-170-Project/CMSC-170-Project)
+- **GitHub Pages Site:** [cmsc-170-project.github.io/CMSC-170-Project](https://cmsc-170-project.github.io/CMSC-170-Project/)
 - **Presentation Slides:** [CMSC 170 Canva Deck](https://canva.link/jesm4qrfmrsliof)
 
 ## Task and Features
