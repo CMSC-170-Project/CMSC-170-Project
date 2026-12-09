@@ -87,7 +87,7 @@ def sse(points, centroids, clusters):
     )
 
 
-def best_kmeans(points, k, restarts=RESTARTS):
+def best_kmeans(points, k, restarts=10):
     # Run K-Means multiple times and return the best result based on SSE
     # Inital centroids are from random points in the dataset to avoid identical centroids and empty clusters
     unique = [list(p) for p in sorted({tuple(p) for p in points})]
