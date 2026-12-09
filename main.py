@@ -10,6 +10,7 @@ from evaluate import (
     print_location_breakdown,
     plot_k_vs_accuracy,
     plot_flood_map,
+    plot_kmeans_flood_map,
 )
 import matplotlib.pyplot as plt
 
@@ -18,6 +19,7 @@ SPLIT_FILE = "results/split_indices.json"
 PLOT_PATH = "results/k_vs_accuracy.png"
 MAP_PATH = "results/laguna_flood_map.png"
 ELBOW_PLOT_PATH = "results/kmeans_elbow.png"
+KMEANS_MAP_PATH = "results/kmeans_flood_map.png"
 
 FEATURE_COLS = [
     "lon",
@@ -140,6 +142,15 @@ def run_kmeans():
         cluster_size = result["labels"].count(cluster_id)
         values = ", ".join(f"{value:.4f}" for value in centroid)
         print(f"   Cluster {cluster_id}: {cluster_size} points | [{values}]")
+
+    plot_kmeans_flood_map(
+        all_coords=X_clean[:, :2],
+        all_labels=y,
+        cluster_labels=result["labels"],
+        k=KMEANS_K,
+        save_path=KMEANS_MAP_PATH,
+    )
+    print(f"   Saved Laguna K-Means flood map to {KMEANS_MAP_PATH}")
 
 
 def main(argv=None):
