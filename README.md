@@ -4,10 +4,10 @@ From-scratch implementations of three models — K-Nearest Neighbors (KNN), K-Me
 
 ## Group Members
 
-- **Lara** (`chescasxtn`)
-- **Kristan Louie Escarilla**
-- **Yhannis** (`yhannis4`)
-- **Janelle Maxine Mangalao** (`jnllaee`)
+- **Escarilla, Kristan Louie**
+- **Dy, Lara Franchesca** (`chescasxtn`)
+- **Mangalao, Janelle Maxine** (`jnllaee`)
+- **Prudencio, Yhannis Geosh** (`yhannis4`)
 
 ## Links
 
