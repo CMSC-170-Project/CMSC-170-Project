@@ -1,0 +1,302 @@
+/* Clean academic stylesheet for the CMSC 170 project page */
+
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --text: #1b2430;
+  --muted: #526071;
+  --border: #dce3ec;
+  --accent: #0f5699;
+  --accent-dark: #0a365f;
+  --accent-soft: #eaf3fc;
+  --code-bg: #eef2f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header and navigation */
+.site-header {
+  background-color: var(--accent-dark);
+  color: #ffffff;
+  padding-top: 32px;
+  border-bottom: 3px solid var(--accent);
+}
+
+.course-tag {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9ecbff;
+}
+
+.site-header h1 {
+  margin: 0 0 10px;
+  font-size: 1.95rem;
+  line-height: 1.25;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: #d6e4f3;
+  font-size: 1.02rem;
+}
+
+.site-nav {
+  background-color: #072848;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 4px 6px;
+  color: #e2edf8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+.site-nav a:hover,
+.site-nav a:focus {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* Main cards */
+main {
+  padding: 28px 0 40px;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px 26px;
+  margin-bottom: 22px;
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  font-size: 1.35rem;
+  color: var(--accent-dark);
+  border-bottom: 2px solid var(--accent-soft);
+}
+
+.card h3 {
+  margin: 22px 0 10px;
+  font-size: 1.08rem;
+  color: var(--text);
+}
+
+.card h4 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  color: var(--accent-dark);
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+.note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.94rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88em;
+  background-color: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #162436;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.93rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+thead th {
+  background-color: #f0f4f9;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.highlight-row {
+  background-color: #f4f9ff;
+}
+
+/* Multi-column blocks */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.method-box {
+  background-color: #fafcfe;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+.method-box h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.matrix-box {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  background-color: #fafcfe;
+}
+
+.small-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* Figures */
+.figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+
+figure {
+  margin: 0;
+  padding: 12px;
+  background-color: #fafcfe;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+figcaption {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Lists & Links */
+.ref-list,
+.link-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.ref-list li,
+.link-list li {
+  margin-bottom: 8px;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-dark);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 0 28px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .two-col,
+  .figure-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 18px 16px;
+  }
+
+  .site-header h1 {
+    font-size: 1.55rem;
+  }
+}

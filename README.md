@@ -2,16 +2,29 @@
 
 From-scratch implementations of three models — K-Nearest Neighbors (KNN), K-Means clustering, and Naive Bayes (Categorical and Gaussian) — for predicting 100-year flood hazard levels (`1` = Low, `2` = Medium, `3` = High) across Laguna using Project NOAH Flood Hazard Maps. Built using only the Python standard library, `numpy`, and `matplotlib`.
 
+## Group Members
+
+- **Lara** (`chescasxtn`)
+- **Kristan Louie Escarilla**
+- **Yhannis** (`yhannis4`)
+- **Janelle Maxine Mangalao** (`jnllaee`)
+
+## Links
+
+- **GitHub Repository:** [github.com/jnllaee/CMSC-170-Project](https://github.com/jnllaee/CMSC-170-Project)
+- **GitHub Pages Site:** [jnllaee.github.io/CMSC-170-Project](https://jnllaee.github.io/CMSC-170-Project/)
+- **Presentation Slides:** [CMSC 170 Canva Deck](https://canva.link/jesm4qrfmrsliof)
+
 ## Task and Features
 
 Each row of the dataset is a sampled map point in Laguna.
 
-| Column        | Role    | Description                                                        |
-| ------------- | ------- | ------------------------------------------------------------------ |
-| `lon`, `lat`  | feature | Longitude and latitude of the point                                |
-| `hazard_5yr`  | feature | Hazard level (1–3) at that point in the 5-year rain scenario       |
-| `hazard_25yr` | feature | Hazard level (1–3) at that point in the 25-year rain scenario      |
-| `var`         | target  | Hazard level (1–3) at that point in the **100-year** rain scenario |
+| Column        | Role    | Description                                                               |
+| ------------- | ------- | ------------------------------------------------------------------------- |
+| `lon`, `lat`  | feature | Longitude and latitude of the point                                       |
+| `hazard_5yr`  | feature | Hazard level (0–3, where 0 = dry) at that point in the 5-year scenario    |
+| `hazard_25yr` | feature | Hazard level (0–3, where 0 = dry) at that point in the 25-year scenario   |
+| `var`         | target  | Hazard level (1–3) at that point in the **100-year** rain scenario        |
 
 The models therefore predict a point's 100-year hazard from its location and its hazard level in the two smaller flood scenarios. Hazard classes used in the plots:
 
@@ -26,10 +39,12 @@ The models therefore predict a point's 100-year hazard from its location and its
 - `knn.py` — Euclidean ($L_2$) distance, majority voting with nearest-neighbor tie-breaking, and 5-fold cross-validation tuning for $k$.
 - `kmeans.py` — From-scratch K-Means: standardization / un-standardization, random restarts, and the elbow (SSE) analysis.
 - `naive_bayes.py` — From-scratch `CategoricalNB` (binned features with Laplace smoothing) and `GaussianNB` (with variance smoothing).
+- `run_nb.py` — Standalone Naive Bayes benchmark script.
 - `metrics.py` — Macro-F1 and the summary metrics (Accuracy, Macro-Precision, Macro-Recall, Macro-F1) shared by the supervised models.
 - `evaluate.py` — Confusion matrix, evaluation report, Laguna location breakdown, and Matplotlib plots (k-vs-accuracy, KNN flood map, K-Means flood map).
 - `main.py` — End-to-end pipeline script for all three models.
-- `data/noah_flood_subset.csv` — Extracted tabular subset (~2,500 rows, ~68 KB) used by the models.
+- `index.html`, `style.css` — Static GitHub Pages project write-up covering all required sections.
+- `data/noah_flood_subset.csv` — Extracted tabular subset (2,500 rows, ~68 KB) used by the models.
 - `results/` — Output folder (see [Output Files](#output-files)).
 
 ## Requirements
@@ -130,3 +145,22 @@ python main.py
 ## Reusing the Same Split (For Group Comparison)
 
 KNN and Naive Bayes both call `train_test_split` with `seed=42` and the shared file `results/split_indices.json`, so they are evaluated on exactly the same train/test rows of `data/noah_flood_subset.csv` (the split is 80/20, i.e. 2,000 train / 500 test rows when the CSV has 2,500 valid rows). K-Means does not use this split: it clusters all rows and is judged by SSE rather than test accuracy.
+
+## Summary of Results (`seed = 42`)
+
+| Model | Settings | Accuracy | Macro Precision | Macro Recall | Macro F1 | SSE |
+| --- | --- | --- | --- | --- | --- | --- |
+| Majority Baseline | Always Class 2 | 38.40% | 0.1280 | 0.3333 | 0.1850 | — |
+| **K-Nearest Neighbors** | **`k = 9`, Euclidean L2** | **66.80%** | **0.6726** | **0.6738** | **0.6714** | — |
+| Categorical Naive Bayes | `k = 10.0`, `n_bins = 20` | 62.60% | 0.6449 | 0.6369 | 0.6272 | — |
+| Gaussian Naive Bayes | `var_smoothing = 1.0` | 51.40% | 0.6794 | 0.5099 | 0.5047 | — |
+| K-Means Clustering | `k = 3`, 10 restarts (13 iters) | N/A (Unsupervised) | N/A | N/A | N/A | 3812.3936 |
+
+## Task Log of Member Contributions
+
+| Member | Branch / Commits | Completed Work |
+| --- | --- | --- |
+| **Lara** (`chescasxtn`) | `dy-knn`, `escarilla-main` | Built pure-stdlib Project NOAH shapefile extractor (`extract_subset.py`), reproducible CSV/split/scaling loader (`data_prep.py`), from-scratch KNN and 5-fold CV tuning (`knn.py`), custom metrics and 25-town Laguna evaluation map (`evaluate.py`), initial `README.md`, and static GitHub Pages site (`index.html`, `style.css`). |
+| **Kristan Louie Escarilla** | `escarilla-main` | Unified KNN, K-Means, and Naive Bayes into `main.py`, updated `README.md` documentation, co-analyzed KNN hyperparameter selection (`k=9` vs `k=1`), and reviewed municipal error breakdowns. |
+| **Yhannis** (`yhannis4`) | `yhannis-Naive`, `escarilla-main` | Implemented from-scratch `QuantileBinner`, `CategoricalNB`, and `GaussianNB` (`naive_bayes.py`), built the 5-fold Macro-F1 benchmark (`run_nb.py`), added NumPy evaluation metrics (`metrics.py`), exported `results/nb_*` outputs, and resolved `escarilla-main` merges. |
+| **Janelle Maxine Mangalao** (`jnllaee`) | `jnllaee-KMeans`, `escarilla-main` | Implemented K-Means standardization, Lloyd's iteration loop, multi-restart SSE optimization, and elbow sweep (`kmeans.py`), integrated K-Means into `main.py`, added `plot_kmeans_flood_map` to `evaluate.py`, and generated `results/kmeans_*` figures. |
